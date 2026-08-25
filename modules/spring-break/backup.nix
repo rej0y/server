@@ -3,9 +3,9 @@
 let
   settings = import ./settings.nix { inherit pkgs; };
   backupDir = "/var/backup";
-  repositoryPath = "${backupDir}/spring-break-restic";
-  snapshot = "${backupDir}/spring-break-snapshot";
   hddMount = "/mnt/spring-break-backup";
+  repositoryPath = hddMount;
+  snapshot = "${backupDir}/spring-break-snapshot";
 in
 {
   fileSystems.${hddMount} = {
@@ -88,7 +88,6 @@ in
   systemd = {
     tmpfiles.rules = [
       "d ${backupDir} 0700 root root - -"
-      "v ${repositoryPath} 0700 root root - -"
       "d ${hddMount} 0700 root root - -"
     ];
 
@@ -106,6 +105,11 @@ in
         environment = {
           MCRCON_HOST = "127.0.0.1";
           MCRCON_PORT = toString settings.properties."rcon.port";
+        };
+
+        unitConfig = {
+          RequiresMountsFor = repositoryPath;
+          ConditionPathIsMountPoint = repositoryPath;
         };
 
         serviceConfig.LoadCredential = [
