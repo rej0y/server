@@ -1,0 +1,94 @@
+{ config, pkgs, ... }:
+
+let
+  settings = import ./settings.nix { inherit pkgs; };
+  backupDir = "/var/backup";
+  repositoryPath = "${backupDir}/spring-break-restic";
+  snapshot = "${backupDir}/spring-break-snapshot";
+in
+{
+  sops = {
+    defaultSopsFile = ../../secrets/spring-break.yaml;
+
+    age.sshKeyPaths = [
+      "/etc/ssh/ssh_host_ed25519_key"
+    ];
+
+    secrets = {
+      restic-password = {};
+      rcon-password = {};
+    };
+  };
+
+  services.restic.backups.spring-break = {
+    repository = repositoryPath;
+    passwordFile = config.sops.secrets.restic-password.path;
+    initialize = true;
+
+    paths = [
+      "${snapshot}/var/lib/spring-break"
+    ];
+
+    timerConfig = null;
+
+    backupPrepareCommand = ''
+      set -eu
+
+      rconPassword="$(< "$CREDENTIALS_DIRECTORY/rcon-password")"
+
+      rcon() {
+        MCRCON_PASS="$rconPassword" mcrcon "$@"
+      }
+
+      if [[ -e "${snapshot}" ]]; then
+        btrfs subvolume delete "${snapshot}"
+      fi
+
+      rcon save-off
+      trap 'rcon save-on' EXIT
+
+      rcon "save-all flush"
+      btrfs subvolume snapshot -r / "${snapshot}"
+
+      rcon save-on
+      trap - EXIT
+    '';
+
+    backupCleanupCommand = ''
+      set -eu
+
+      if [[ -e "${snapshot}" ]]; then
+        btrfs subvolume delete "${snapshot}"
+      fi
+    '';
+  };
+
+  systemd = {
+    tmpfiles.rules = [
+      "d ${backupDir} 0700 root root - -"
+      "v ${repositoryPath} 0700 root root - -"
+    ];
+
+    services = {
+      spring-break.serviceConfig.LoadCredential = [
+        "rcon-password:${config.sops.secrets.rcon-password.path}"
+      ];
+
+      restic-backups-spring-break = {
+        path = with pkgs; [
+          btrfs-progs
+          mcrcon
+        ];
+
+        environment = {
+          MCRCON_HOST = "127.0.0.1";
+          MCRCON_PORT = toString settings.properties."rcon.port";
+        };
+
+        serviceConfig.LoadCredential = [
+          "rcon-password:${config.sops.secrets.rcon-password.path}"
+        ];
+      };
+    };
+  };
+}

@@ -31,6 +31,9 @@
     spawn-protection = 0;
     enforce-secure-profile = false;
     white-list = false;
+    enable-rcon = true;
+    broadcast-rcon-to-ops = false;
+    "rcon.port" = 25576;
   };
 
   eula = true;

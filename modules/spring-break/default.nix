@@ -17,21 +17,24 @@ let
     };
     init = pkgs.writeShellScript "server-init" ''
       set -eu
-      ${pkgs.coreutils}/bin/install -Dm0640 ${
+      install -Dm0640 ${
         pkgs.writeText "server.properties" (lib.generators.toKeyValue {} settings.properties)
       } ${server.dir}/server.properties
-      ${pkgs.coreutils}/bin/install -Dm0640 ${
+      printf 'rcon.password=%s\n' "$(< "$CREDENTIALS_DIRECTORY/rcon-password")" >> ${server.dir}/server.properties
+      install -Dm0640 ${
         pkgs.writeText "eula.txt" "eula=${lib.boolToString settings.eula}\n"
       } ${server.dir}/eula.txt
-      ${pkgs.coreutils}/bin/mkdir -p ${server.dir}/plugins
-      ${pkgs.findutils}/bin/find ${server.dir}/plugins -maxdepth 1 -type l -name '*.jar' -delete
+      mkdir -p ${server.dir}/plugins
+      find ${server.dir}/plugins -maxdepth 1 -type l -name '*.jar' -delete
       ${lib.concatMapStringsSep "\n" (
-        plugin: ''${pkgs.coreutils}/bin/ln -sfT ${plugin.jar} ${server.dir}/plugins/${plugin.fileName}''
+        plugin: ''ln -sfT ${plugin.jar} ${server.dir}/plugins/${plugin.fileName}''
       ) plugins}
     '';
   };
 in
 {
+  imports = [ ./backup.nix ];
+
   users = {
     groups.spring-break = {};
     users.spring-break = {
@@ -42,6 +45,10 @@ in
   };
   systemd.services.spring-break = {
     description = "Spring Break Minecraft Server";
+    path = with pkgs; [
+      coreutils
+      findutils
+    ];
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       User = "spring-break";

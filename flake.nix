@@ -15,11 +15,12 @@
     };
   };
 
-  outputs = inputs@{ nixpkgs, home-manager, ... }: {
+  outputs = inputs@{ nixpkgs, sops-nix, home-manager, ... }: {
     nixosConfigurations.altruist = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
         ./configuration.nix
+        sops-nix.nixosModules.sops
         home-manager.nixosModules.home-manager {
           home-manager = {
             useGlobalPkgs = true;

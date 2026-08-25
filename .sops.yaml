@@ -1,0 +1,10 @@
+keys:
+  - &rej0y age12l24cxryp849mf978lant2s0v07yrgxe3ye6as6etw063r2gaensf6cjgp
+  - &altruist age1xqk3r63gtw35cge0ysncuyc8xlnrtn7j3sjhgahn00ea3suzksfs8myget
+
+creation_rules:
+  - path_regex: 'secrets/[^/]+\.yaml$'
+    key_groups:
+      - age:
+        - *rej0y
+        - *altruist
