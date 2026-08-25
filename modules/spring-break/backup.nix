@@ -5,8 +5,19 @@ let
   backupDir = "/var/backup";
   repositoryPath = "${backupDir}/spring-break-restic";
   snapshot = "${backupDir}/spring-break-snapshot";
+  hddMount = "/mnt/spring-break-backup";
 in
 {
+  fileSystems.${hddMount} = {
+    device = "/dev/disk/by-uuid/7d805729-2be9-4f4c-9c87-b187e5417455";
+    fsType = "btrfs";
+    options = [
+      "noatime"
+      "nofail"
+      "x-systemd.device-timeout=10s"
+    ];
+  };
+
   sops = {
     defaultSopsFile = ../../secrets/spring-break.yaml;
 
@@ -78,6 +89,7 @@ in
     tmpfiles.rules = [
       "d ${backupDir} 0700 root root - -"
       "v ${repositoryPath} 0700 root root - -"
+      "d ${hddMount} 0700 root root - -"
     ];
 
     services = {
