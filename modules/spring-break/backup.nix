@@ -2,13 +2,13 @@
 
 let
   settings = import ./settings.nix { inherit pkgs; };
-  backupDir = "/var/backup";
-  hddMount = "/mnt/spring-break-backup";
-  repositoryPath = hddMount;
-  snapshot = "${backupDir}/spring-break-snapshot";
+  snapshotDir = "/var/backup";
+  repositoryPath = "/mnt/spring-break-backup";
+  snapshot = "${snapshotDir}/spring-break-snapshot";
+  rconCredential = "rcon-password:${config.sops.secrets.rcon-password.path}";
 in
 {
-  fileSystems.${hddMount} = {
+  fileSystems.${repositoryPath} = {
     device = "/dev/disk/by-uuid/7d805729-2be9-4f4c-9c87-b187e5417455";
     fsType = "btrfs";
     options = [
@@ -87,14 +87,12 @@ in
 
   systemd = {
     tmpfiles.rules = [
-      "d ${backupDir} 0700 root root - -"
-      "d ${hddMount} 0700 root root - -"
+      "d ${snapshotDir} 0700 root root - -"
+      "d ${repositoryPath} 0700 root root - -"
     ];
 
     services = {
-      spring-break.serviceConfig.LoadCredential = [
-        "rcon-password:${config.sops.secrets.rcon-password.path}"
-      ];
+      spring-break.serviceConfig.LoadCredential = [ rconCredential ];
 
       restic-backups-spring-break = {
         path = with pkgs; [
@@ -112,9 +110,7 @@ in
           ConditionPathIsMountPoint = repositoryPath;
         };
 
-        serviceConfig.LoadCredential = [
-          "rcon-password:${config.sops.secrets.rcon-password.path}"
-        ];
+        serviceConfig.LoadCredential = [ rconCredential ];
       };
     };
   };
