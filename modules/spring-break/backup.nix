@@ -29,7 +29,16 @@ in
       "${snapshot}/var/lib/spring-break"
     ];
 
-    timerConfig = null;
+    pruneOpts = [
+      "--keep-last 24"
+      "--keep-daily 14"
+      "--keep-weekly 8"
+    ];
+
+    timerConfig = {
+      OnCalendar = "hourly";
+      Persistent = false;
+    };
 
     backupPrepareCommand = ''
       set -eu
