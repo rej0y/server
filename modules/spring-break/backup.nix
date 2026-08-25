@@ -16,7 +16,9 @@ in
 
     secrets = {
       restic-password = {};
-      rcon-password = {};
+      rcon-password = {
+        restartUnits = [ "spring-break.service" ];
+      };
     };
   };
 
