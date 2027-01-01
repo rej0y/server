@@ -7,7 +7,7 @@
       role = "client";
 
       settings = {
-        serverAddr = "66.112.209.106";
+        serverAddr = "144.34.153.14";
         serverPort = 7000;
 
         proxies = [
@@ -27,7 +27,7 @@
       role = "client";
 
       settings = {
-        serverAddr = "66.112.209.106";
+        serverAddr = "144.34.153.14";
         serverPort = 7000;
 
         proxies = [
