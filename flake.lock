@@ -3,11 +3,11 @@
     "dot": {
       "flake": false,
       "locked": {
-        "lastModified": 1798831725,
-        "narHash": "sha256-sXY6AehhCxWShhfmoBi7YrLuhZx+vHHToT7XoMysieA=",
+        "lastModified": 1798833207,
+        "narHash": "sha256-0JvEIWNKjNaSB21raPPofRDI9uAAevlDgICZtLILYNg=",
         "owner": "rej0y",
         "repo": "dot",
-        "rev": "ed30eb8809535db2493ffe1c57c89b9846e81f63",
+        "rev": "2053c0b2ecc8d354237a44c75375cda9d4d37e3c",
         "type": "github"
       },
       "original": {
