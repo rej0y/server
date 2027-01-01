@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "dot": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798829311,
+        "narHash": "sha256-lzp+cPOf5XJPVkczWdy9oa2m/zIluoOiDdiNcNhO0GQ=",
+        "owner": "rej0y",
+        "repo": "dot",
+        "rev": "687ad658e5238bd96fc42f616e089e0fba1289d4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rej0y",
+        "repo": "dot",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -39,6 +55,7 @@
     },
     "root": {
       "inputs": {
+        "dot": "dot",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix"

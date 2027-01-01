@@ -5,7 +5,6 @@
     ./hardware-configuration.nix
     ./modules/frp.nix
     ./modules/spring-break
-    ./modules/dot
   ];
 
   nix = {
