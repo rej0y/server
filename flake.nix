@@ -29,6 +29,7 @@
             users = {
               rej0y = import ./home/rej0y.nix;
               parker = import ./home/parker.nix;
+              dot = import ./home/dot.nix;
             };
           };
         }

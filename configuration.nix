@@ -54,6 +54,14 @@
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICwYFeAu1vbmcNSkQFCkfV25SURDBXJ+fERL2cbgUcaL parker@altruist"  
       ];
     };
+
+    dot = {
+      isNormalUser = true;
+      extraGroups = [ "wheel" "spring-break" ];
+      openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPTFEzYghXj/bnJbfePAIawWQEVq93kTYlYt1LsxIlTY dot@altruist"  
+      ];
+    };
   };
 
   security.rtkit.enable = true;
